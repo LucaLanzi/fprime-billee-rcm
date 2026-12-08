@@ -6,7 +6,10 @@
 
 namespace Svc {
 static const FwIndexType DP_MAX_DIRECTORIES = 2;
-static const FwIndexType DP_MAX_FILES = 16;
+// Files dpCat can track at once. While streaming only ~1 is pending; 32 = ~100 s of backlog
+// (a 3.2 s file each) if the link drops. Files beyond that stay on /lfs and are picked up by
+// the next BUILD_CATALOG. Each slot costs ~100 B of heap.
+static const FwIndexType DP_MAX_FILES = 32;
 }  // namespace Svc
 
 #endif  // SVC_DPCATALOG_CONFIG_HPP_

@@ -15,3 +15,7 @@ build-fprime-*
 .DS_Store
 *.gcov
 lib/zephyr-workspace/
+# Power data products: GDS uplink/downlink file storage and generated CSVs (make dp-csv)
+*.fdp
+DataProducerHelper/downlink/
+DataProducerHelper/output/

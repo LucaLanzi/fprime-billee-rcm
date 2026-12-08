@@ -601,9 +601,9 @@ Maintain these whenever adding components or changing capacities:
 
 | Invariant | Current value |
 | --- | --- |
-| `CONFIG_DYNAMIC_THREAD_POOL_SIZE` == active/queued component count | 20 |
+| `CONFIG_DYNAMIC_THREAD_POOL_SIZE` == active/queued component count | 21 |
 | Every active component's FPP stack size == `CONFIG_DYNAMIC_THREAD_STACK_SIZE` | 8192 |
-| `TLMCHAN_HASH_BUCKETS` >= actual telemetry channel count (see [note below](#runtime-heap-management)) | 125 buckets, 119 channels |
+| `TLMCHAN_HASH_BUCKETS` >= actual telemetry channel count (see [note below](#runtime-heap-management)) | 129 buckets, 129 channels |
 
 ### Adding a new active component
 
@@ -774,16 +774,16 @@ How to use it:
 | `FW_COM_BUFFER_MAX_SIZE` | `FprimeBilleeRcm/Config/FpConstants.fpp` | 160 (framework default 512) |
 | `FW_FILE_CHUNK_SIZE` | `FprimeBilleeRcm/Config/PlatformCfg.fpp` | 128 (framework default 512) |
 | `FW_LOG_STRING_MAX_SIZE` | `FprimeBilleeRcm/Config/FpConstants.fpp` | 100 (framework default 200) |
-| `TLMCHAN_HASH_BUCKETS` | `FprimeBilleeRcm/Config/TlmChanImplCfg.hpp` | 125 (must be ≥ generated channel count; currently 125, **no headroom left**) |
+| `TLMCHAN_HASH_BUCKETS` | `FprimeBilleeRcm/Config/TlmChanImplCfg.hpp` | 129 (must be ≥ generated channel count; currently 129, **no headroom left**) |
 | `CdhCoreConfig.QueueSizes.$health` | `config/rp2350-overrides/CdhCoreConfig.fpp` | 16 (framework default 32) |
 | `CdhCoreConfig.QueueSizes.tlmSend` | `config/rp2350-overrides/CdhCoreConfig.fpp` | 16 (framework default 32) |
-| `ComCcsdsConfig.QueueSizes.comQueue` | `config/rp2350-overrides/ComCcsdsConfig.fpp` | 16 (framework default 24) |
+| `ComCcsdsConfig.QueueSizes.comQueue` | `config/rp2350-overrides/ComCcsdsConfig.fpp` | 72 (framework default 24). Its `comStatusIn` asserts when full, so it must absorb a whole event burst (a dpCat catalog build: 2 events per file) |
 | `ComCcsdsConfig.QueueDepths.{events,tlm,file}` | `config/rp2350-overrides/ComCcsdsConfig.fpp` | 20 / 8 / 4 (framework default 16 / 32 / 4). Events at 20 so a running sequence's burst of events isn't dropped |
-| `CONFIG_DYNAMIC_THREAD_POOL_SIZE` | `prj.conf` | 20 (one per active component) |
+| `CONFIG_DYNAMIC_THREAD_POOL_SIZE` | `prj.conf` | 21 (one per active component) |
 | `CONFIG_DYNAMIC_THREAD_STACK_SIZE` | `prj.conf` | 8192 (must match every active-component stack size) |
 | `cmdSeq` sequence buffer | `rp2350Deployment/Top/rp2350DeploymentTopology.cpp` (`configureTopology()`) | 5 KiB, flat |
 | `FPManager`'s `powerReadingIn`/`thermalReadingIn` queue | `rp2350Deployment/Top/instances.fpp` | 16, `drop` overflow policy |
-| LittleFS storage partition | `boards/rpi_pico2_rp2350a_m33.overlay` | 1 MB at flash offset `0x300000`, mounted at `/lfs` |
+| LittleFS storage partition | `boards/rpi_pico2_rp2350a_m33.overlay` | 13 MB at flash offset `0x300000` (16 MB W25Q128JV), mounted at `/lfs` |
 | `CONFIG_FS_LITTLEFS_CACHE_SIZE` / `NUM_FILES` | `prj.conf` | 256 (= fstab `cache-size`) / 4. LittleFS takes about 2 KiB of static RAM in total |
 | `cmdSeq` timeout / tick | `rp2350DeploymentTopology.cpp` / `topology.fpp` | 60 s / 10 Hz (`rateGroup1`) |
 | `fileManager.schedIn` | `topology.fpp` | 10 Hz (`rateGroup1`): `ListDirectory` emits one entry per tick |

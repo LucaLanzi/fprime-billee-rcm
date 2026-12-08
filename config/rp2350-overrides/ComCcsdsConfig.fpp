@@ -2,12 +2,15 @@ module ComCcsdsConfig {
     constant BASE_ID = 0x02000000
 
     module QueueSizes {
-        # Reduced from 24: this component's own async-port message queue was
-        # costing ~565 bytes/slot (~13.6 KiB total), the single largest per-component
-        # heap consumer at boot, and was the last ~1.2 KiB standing between a working
-        # boot and cmdSeq's 5 KiB command-sequence buffer allocation failing. 16
-        # matches the depth already used for events/health elsewhere in this topology.
-        constant comQueue = 16
+        # comQueue's own async-port message queue. Every event and telemetry packet
+        # passes through it, and so does the downlink's comStatusIn, which ASSERTS when
+        # the queue is full (only the event/telemetry ports drop). The assert fires in
+        # the aggregator's thread and stops all downlink. A catalog build emits 2 events
+        # per file in ~250 ms (DP_MAX_FILES = 32 -> ~70), and at 16 slots 17 leftover
+        # files killed the link on hardware (2026-12-07). 72 covers a full catalog
+        # even if comQueue drains nothing meanwhile. ~190 B/slot (FW_COM_BUFFER_MAX_SIZE
+        # 160): ~13.7 KiB; measured 34.7 KB still allocatable after boot at 72.
+        constant comQueue = 72
         constant aggregator = 8
     }
 

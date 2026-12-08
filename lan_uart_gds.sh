@@ -79,4 +79,5 @@ exec "${GDS_BIN}" \
   --zmq-transport "${ZMQ_SERVER_IN}" "${ZMQ_SERVER_OUT}" \
   --disable-data-logging \
   --remote-sequence-directory "${REMOTE_SEQUENCE_DIRECTORY}" \
+  --file-storage-directory "${PROJECT_ROOT}/DataProducerHelper/downlink" \
   "$@"

@@ -1,0 +1,15 @@
+; DownlinkDataProducts: downlink power data products left on /lfs/dp (after a power loss, a
+; disconnected GDS with DELETE_AFTER_DOWNLINK=false, or more backlog than dpCat's 32 slots).
+;
+; dataProducer.START_DATA_PRODUCTS already streams every new file once per boot; this is only
+; for leftovers, and it stops any recording first.
+;  1. Stop recording; its last partial container is written and streams out.
+;  2. Stop the stream. Note dpCat keeps remainActive, so step 1 must come first or a new file
+;     would restart the stream and make BUILD_CATALOG fail (DpXmitInProgress).
+;  3. Wait for the file in flight to finish, then rebuild: rebuilding while a file is still
+;     being sent corrupts dpCat's transmit state.
+; STOP_XMIT_CATALOG answers OK even when nothing is streaming.
+R00:00:00 rp2350Deployment.dataProducer.STOP_DATA_PRODUCTS
+R00:00:05 DataProducts.dpCat.STOP_XMIT_CATALOG
+R00:00:05 DataProducts.dpCat.BUILD_CATALOG
+R00:00:00 DataProducts.dpCat.START_XMIT_CATALOG NO_WAIT true

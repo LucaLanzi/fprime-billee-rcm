@@ -51,6 +51,7 @@ module rp2350Deployment {
     instance inaManager
     instance inaI2cBusDriver
     instance fpManager
+    instance dataProducer
 
   # ----------------------------------------------------------------------
   # Pattern graph specifiers
@@ -110,9 +111,24 @@ module rp2350Deployment {
     }
 
     connections FileHandling_DataProducts {
-      # Data Products to File Downlink
-      DataProducts.dpCat.fileOut -> FileHandling.fileDownlink.SendFile
-      FileHandling.fileDownlink.FileComplete -> DataProducts.dpCat.fileDone
+      # Data Products to File Downlink, through dataProducer so it can delete each file from
+      # /lfs once it has been sent (param DELETE_AFTER_DOWNLINK)
+      DataProducts.dpCat.fileOut -> dataProducer.fileSendIn
+      dataProducer.fileSendOut -> FileHandling.fileDownlink.SendFile
+      FileHandling.fileDownlink.FileComplete -> dataProducer.fileDoneIn
+      dataProducer.fileDoneOut -> DataProducts.dpCat.fileDone
+    }
+
+    connections DataProducer {
+      # Every INA780B reading also goes to the recorder
+      inaManager.powerReadingOut[1] -> dataProducer.powerReadingIn
+
+      # Containers from / back to the DataProducts subtopology (dpMgr -> dpWriter -> /lfs/dp)
+      dataProducer.productGetOut -> DataProducts.Subtopology.productGetIn
+      dataProducer.productSendOut -> DataProducts.Subtopology.productSendIn
+
+      # START_DATA_PRODUCTS builds the catalog and starts streaming (once per boot)
+      dataProducer.catalogCmdOut -> DataProducts.dpCat.CmdDisp
     }
 
     connections RateGroups {
@@ -178,7 +194,7 @@ module rp2350Deployment {
 
     connections FPManager {
       # Sensor readings feeding fault protection
-      inaManager.powerReadingOut -> fpManager.powerReadingIn
+      inaManager.powerReadingOut[0] -> fpManager.powerReadingIn
       mcpManager.thermalReadingOut -> fpManager.thermalReadingIn
 
       # Fault latch: FPManager inhibits/releases subsystems, bypassing the ground-command path
