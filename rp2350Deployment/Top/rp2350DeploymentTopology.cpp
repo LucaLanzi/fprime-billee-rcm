@@ -127,7 +127,7 @@ void configureTopology() {
 
     // The FileHandling subtopology configures prmDb with a relative "PrmDb.dat", which Zephyr
     // can't resolve. Point it at /lfs. This runs after configComponents() and before
-    // loadParameters(), so the saved parameters load from here at boot.
+    // readParameters()/loadParameters() (setupTopology), so the saved parameters load from here.
     FileHandling::prmDb.configure(PARAMETER_FILE);
 
     // Power data products: dpWriter writes into /lfs/dp and dpCat scans it, but neither creates
@@ -174,6 +174,11 @@ void setupTopology(const TopologyState& state) {
     configComponents(state);
     // Project-specific component configuration. Function provided above. May be inlined, if desired.
     configureTopology();
+    // Autocoded parameter file read: FileHandling's prmDb.readParamFile() (its readParameters
+    // phase). The v4.2.2 Ref template this file came from never calls it, so /lfs/PrmDb.dat was
+    // written by PRM_SAVE_FILE but never read back, and every boot came up on default values.
+    // Must follow configureTopology(), which points prmDb at /lfs/PrmDb.dat.
+    readParameters();
     // Autocoded parameter loading. Function provided by autocoder.
     loadParameters();
     // Autocoded task kick-off (active components). Function provided by autocoder.
