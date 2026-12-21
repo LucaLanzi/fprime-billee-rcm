@@ -1,0 +1,19 @@
+; ConfigureDrivetrainOn: power the drivetrain off, set and save its fault bounds, clear any latched
+; drivetrain fault, then power it back on.
+;   Bounds: 13.6 V low, 20 V high, 80 A (the current limit applies to each wheel sensor).
+;
+; PRM_SET applies the bounds now, PRM_SAVE copies them into prmDb, and PRM_SAVE_FILE writes prmDb
+; to /lfs/PrmDb.dat so they load at every boot. PRM_SAVE_FILE writes everything in prmDb, not just
+; these bounds.
+;
+; ON waits 1 s: CLEAR_FAULT answers OK before the power-on inhibit is actually released.
+;
+; Any command that fails stops the sequence there, leaving the drivetrain OFF.
+; The ON step is refused (VALIDATION_ERROR, PowerOnRejected event) while the E-STOP is engaged.
+; CLEAR_FAULT is refused (EXECUTION_ERROR) while a drive over-temperature persists.
+R00:00:00 rp2350Deployment.subsystemManager.SET_DRIVETRAIN_POWER_STATE OFF
+R00:00:00 rp2350Deployment.fpManager.DRIVETRAIN_BOUNDS_PRM_SET '{"vbusFaultLow": 13.6, "vbusFaultHigh": 20.0, "currentFaultHigh": 80.0}'
+R00:00:00 rp2350Deployment.fpManager.DRIVETRAIN_BOUNDS_PRM_SAVE
+R00:00:00 FileHandling.prmDb.PRM_SAVE_FILE
+R00:00:00 rp2350Deployment.fpManager.CLEAR_FAULT DRIVETRAIN
+R00:00:01 rp2350Deployment.subsystemManager.SET_DRIVETRAIN_POWER_STATE ON

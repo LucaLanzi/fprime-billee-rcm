@@ -363,7 +363,8 @@ shorter new version would otherwise keep the old file's tail. Uploaded
 sequences stay on the board across reboots and reflashes.
 `FileHandling.fileManager.ListDirectory /lfs/seq` lists what's there.
 
-Ready-made sequences (`Drivetrain-Teleop`, `TestBoardDrivetrainTeleop`) are in
+Ready-made sequences (`ConfigureDrivetrainOn`, `ConfigureArmOn`, `ConfigureScienceOn`,
+`TestBoardDrivetrainTeleop`) are in
 [`Sequences/`](Sequences/README.md). The full reference is in the operator
 manual's [Command sequences](docs/OPERATOR_MANUAL.md#command-sequences-cmdseq)
 section.
