@@ -69,12 +69,22 @@
 };
 
 /*
- * 4 MB QSPI flash layout: the firmware image is linked from offset 0 (~465 KB
- * today), and the last 1 MB is the LittleFS storage partition. A UF2/picotool
- * flash only rewrites the image's own blocks, so sequences and saved
- * parameters survive a reflash.
+ * RCM flash: W25Q128JV, 16 MB (the stock Pico 2 board file says 4 MB). The
+ * firmware image is linked from offset 0 (~465 KB today, 3 MB reserved), and
+ * everything above 3 MB is the LittleFS storage partition: sequences, saved
+ * parameters and the power data-product buffer (/lfs/dp). A UF2/picotool flash
+ * only rewrites the image's own blocks, so /lfs survives a reflash.
+ *
+ * NEVER flash this onto a 4 MB board (stock Pico 2): addresses past 4 MB wrap
+ * around and LittleFS would overwrite the firmware. For one, use
+ * reg = DT_SIZE_M(4) and a DT_SIZE_M(1) partition.
+ *
+ * Changing the partition size makes the first boot reformat /lfs: re-upload
+ * sequences and re-run PRM_SAVE_FILE.
  */
 &flash0 {
+    reg = <0x10000000 DT_SIZE_M(16)>;
+
     partitions {
         compatible = "fixed-partitions";
         #address-cells = <1>;
@@ -82,7 +92,7 @@
 
         storage_partition: partition@300000 {
             label = "storage";
-            reg = <0x00300000 DT_SIZE_M(1)>;
+            reg = <0x00300000 DT_SIZE_M(13)>;
         };
     };
 };

@@ -78,6 +78,13 @@ module rp2350Deployment {
     stack size Default.STACK_SIZE \
     priority 37
 
+  # Power data products (START_DATA_PRODUCTS). Priority below the Billee managers: recording
+  # must never delay fault protection. Queue: one InaManager burst is 9 readings, 24 holds 2+.
+  instance dataProducer: Billee.DataProducer base id 0x10026000 \
+    queue size 24 \
+    stack size Default.STACK_SIZE \
+    priority 25
+
   # ----------------------------------------------------------------------
   # Queued component instances
   # ----------------------------------------------------------------------

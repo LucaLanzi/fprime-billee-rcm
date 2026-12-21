@@ -5,19 +5,24 @@ text, one command per line. `cmdSeq` runs the commands one at a time and stops
 at the first one that fails. Full syntax and workflow:
 [`docs/OPERATOR_MANUAL.md` → Command sequences](../docs/OPERATOR_MANUAL.md#command-sequences-cmdseq).
 
-Every command in these files is `R00:00:00`: it goes out as soon as the previous
-one answers, so each sequence runs in milliseconds.
+Commands marked `R00:00:00` go out as soon as the previous one answers. The
+`Configure*On` sequences wait 1 s before power-ON so the fault clear takes effect.
 
 | Sequence | What it does |
 |---|---|
-| `Drivetrain-Teleop.seq` | Clears the DRIVETRAIN fault latch, then powers the drivetrain on. |
+| `ConfigureDrivetrainOn.seq` | Powers the drivetrain off, sets `DRIVETRAIN_BOUNDS` to 13.6 V / 20 V / 80 A and saves it to flash, clears the DRIVETRAIN fault latch, then powers the drivetrain on. |
+| `ConfigureArmOn.seq` | The same for the arm: `ARM_BOUNDS` 18.6 V / 28 V / 80 A. |
+| `ConfigureScienceOn.seq` | The same for science: `SCIENCE_BOUNDS` 18.6 V / 28 V / 80 A. |
 | `TestBoardDrivetrainTeleop.seq` | Clears the DRIVETRAIN and SCIENCE fault latches, exempts wheel 4 (`DRIVE4`) from fault protection, sets `SCIENCE_BOUNDS` to the drivetrain's 13.6 V / 35 V / 100 A, then powers on the drivetrain and science. The two parameter changes aren't saved, so a reboot reverts them. |
 
-Neither sequence can get past an engaged E-STOP. The power-ON command is
+No power-on sequence can get past an engaged E-STOP. The power-ON command is
 refused (`PowerOnRejected`), and the sequence stops there. Release the button
 and run the sequence again.
 
 ## Running them
+
+Flashing a board and loading the `Configure*On` sequences from scratch? Follow
+[`docs/OPERATOR_MANUAL.md`](../docs/OPERATOR_MANUAL.md#flash-the-board-and-load-the-configureon-sequences).
 
 1. Build the firmware so the dictionary exists (`make build-rp2350`). Then
    `make sequences` compiles every `.seq` here into

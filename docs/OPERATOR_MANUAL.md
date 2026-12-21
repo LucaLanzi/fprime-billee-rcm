@@ -339,6 +339,71 @@ tail and fail `CS_VALIDATE`.
 To see what's on the board: `fileManager.ListDirectory /lfs/seq`.
 `fileManager.FileSize` checks a single file.
 
+### Flash the board and load the `Configure*On` sequences
+
+Start to finish: `ConfigureDrivetrainOn`, `ConfigureArmOn` and `ConfigureScienceOn`
+each power their subsystem off, set and save its bounds, clear its fault, and power
+it back on.
+
+> **Safety:** all three sequences turn power ON when they finish. Put the rover on
+> blocks, keep clear of the arm and science hardware, and keep the E-STOP within reach.
+
+**1. Build** (from the repo root):
+
+```bash
+git checkout lucadev && git pull
+git submodule update --init --recursive
+make build-rp2350
+make sequences
+```
+
+**2. Flash** (RCM board only, never a stock 4 MB Pico 2):
+
+1. Connect the board over USB.
+2. Hold **BOOTSEL**, tap **RESET**, then release BOOTSEL. An `RP2350` USB drive should
+   appear. (No RESET button? Hold BOOTSEL while plugging in USB.)
+3. Run `make cpfirm` (Linux/Jetson), `make cpfirm mac` or `make cpfirm wsl`.
+4. The board reboots by itself. Don't hold BOOTSEL this time.
+
+**3. Start the GDS:** `make gds` (or `make gds mac` / `make gds wsl`), open
+`http://127.0.0.1:5000` and check that live data is coming in. If the Jetson's
+`billee-lan-gds` service is running, use that GDS instead.
+
+**4. Upload:** in the **Uplink** tab, send these to destination `/lfs/seq`, and wait for
+a `FileReceived` event for each:
+
+- `build-artifacts/sequences/ConfigureDrivetrainOn.bin`
+- `build-artifacts/sequences/ConfigureArmOn.bin`
+- `build-artifacts/sequences/ConfigureScienceOn.bin`
+
+If a file with the same name is already on the board, delete it first:
+`FileHandling.fileManager.RemoveFile` with `fileName = /lfs/seq/<name>.bin`,
+`ignoreErrors = false`.
+
+**5. Run** them one at a time from the **Commanding** tab, with the E-STOP released:
+
+1. `rp2350Deployment.cmdSeq.CS_VALIDATE` with `fileName = /lfs/seq/ConfigureDrivetrainOn.bin`.
+2. `rp2350Deployment.cmdSeq.CS_RUN` with the same `fileName`, `block = BLOCK`.
+3. Look for `PrmFileSaveComplete`, then `CS_SequenceComplete`, in **Events**.
+4. Repeat with `ConfigureArmOn.bin`, then `ConfigureScienceOn.bin`.
+
+`PowerOnRejected` means the E-STOP is pressed or a fault is still latched.
+
+**6. Check that the settings survive a reboot:** tap RESET (without BOOTSEL), reconnect
+the GDS, and check in **Channels**:
+
+| Channel | Low / high / max current |
+|---|---|
+| `DRIVETRAIN_POWER_BOUNDS` | 13.6 V / 20 V / 80 A |
+| `ARM_POWER_BOUNDS` | 18.6 V / 28 V / 80 A |
+| `SCIENCE_POWER_BOUNDS` | 18.6 V / 28 V / 80 A |
+
+Drivetrain, arm and science power stay OFF after a reboot; that's expected. If the
+bounds went back to defaults, the old parameter file is probably corrupt. Delete it with
+`FileHandling.fileManager.RemoveFile` (`fileName = /lfs/PrmDb.dat`,
+`ignoreErrors = true`; this deletes **all** saved parameters), run all three sequences
+again and repeat this check.
+
 ## Saving parameters (`prmDb`)
 
 A `*_PRM_SET` command changes a parameter until the next reboot. To keep it:
@@ -353,6 +418,11 @@ and saved values replace the defaults. That includes
 until you set it back and save again. On a board that has never saved, the
 file doesn't exist yet: the load reports an error event and every parameter
 runs at its default, which is expected.
+
+If boot reports `PrmFileBadCrc`, saving again may not repair it: the save doesn't
+truncate, so a shorter file keeps the old one's tail. Run
+`fileManager.RemoveFile /lfs/PrmDb.dat true`, then set and save the parameters
+again.
 
 ## Command Responses
 

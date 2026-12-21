@@ -72,4 +72,5 @@ exec "${GDS_BIN}" \
   --uart-baud 115200 \
   --zmq-transport "${ZMQ_SERVER_IN}" "${ZMQ_SERVER_OUT}" \
   --remote-sequence-directory "${REMOTE_SEQUENCE_DIRECTORY}" \
+  --file-storage-directory "${PROJECT_ROOT}/DataProducerHelper/downlink" \
   "$@"

@@ -5,7 +5,8 @@ constant FW_TASK_HANDLE_MAX_SIZE = 192
 constant FW_FILE_HANDLE_MAX_SIZE = 16
 constant FW_MUTEX_HANDLE_MAX_SIZE = 72
 constant FW_QUEUE_HANDLE_MAX_SIZE = 368
-constant FW_DIRECTORY_HANDLE_MAX_SIZE = 16
+# FprimeBilleeRcm/Os ZephyrRewindDirectory keeps the opened path (96 B) for rewind().
+constant FW_DIRECTORY_HANDLE_MAX_SIZE = 112
 constant FW_FILESYSTEM_HANDLE_MAX_SIZE = 16
 constant FW_RAW_TIME_HANDLE_MAX_SIZE = 56
 constant FW_RAW_TIME_SERIALIZATION_MAX_SIZE = 8

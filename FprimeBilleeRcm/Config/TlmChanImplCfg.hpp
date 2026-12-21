@@ -2,7 +2,7 @@
 #define TLMCHANIMPLCFG_HPP_
 
 // Size the telemetry database for this embedded deployment. The generated
-// dictionary currently contains 119 telemetry channels.
+// dictionary currently contains 129 telemetry channels (125 + DataProducer's 4).
 //
 // TLMCHAN_HASH_BUCKETS is a pool of hash-table nodes (Svc::TlmChan::TlmEntry
 // buckets[TLMCHAN_HASH_BUCKETS], doubled by TlmChan's internal double-
@@ -26,7 +26,7 @@ namespace {
 enum {
     TLMCHAN_NUM_TLM_HASH_SLOTS = 15,
     TLMCHAN_HASH_MOD_VALUE = 99,
-    TLMCHAN_HASH_BUCKETS = 125
+    TLMCHAN_HASH_BUCKETS = 129
 };
 }
 

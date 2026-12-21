@@ -10,6 +10,7 @@
 
 // Necessary project-specified types
 #include <Fw/Types/MallocAllocator.hpp>
+#include <Fw/Dp/DpContainer.hpp>
 #include <Os/FileSystem.hpp>
 #include <zephyr/device.h>
 #include <zephyr/devicetree.h>
@@ -29,6 +30,12 @@ static constexpr const char* PARAMETER_FILE = "/lfs/PrmDb.dat";
 // Fail a sequenced command that goes unanswered this long. RCM commands answer immediately,
 // so this is only a backstop against a lost response.
 static constexpr U32 SEQUENCE_COMMAND_TIMEOUT_S = 60;
+
+// A power data-product container (header + hashes + data) must fit one dpBufferManager buffer,
+// or every dpGet fails at runtime.
+static_assert(Fw::DpContainer::getPacketSizeForDataSize(Billee::DataProducer::CONTAINER_DATA_SIZE) <=
+                  DataProductsConfig::BuffMgr::dpBufferStoreSize,
+              "DataProducer container does not fit DataProductsConfig::BuffMgr::dpBufferStoreSize");
 
 // Subsystem power-enable outputs (billee-gpio-outputs container in the board overlay).
 // All active-high, all must come up inactive/low.
@@ -120,8 +127,16 @@ void configureTopology() {
 
     // The FileHandling subtopology configures prmDb with a relative "PrmDb.dat", which Zephyr
     // can't resolve. Point it at /lfs. This runs after configComponents() and before
-    // loadParameters(), so the saved parameters load from here at boot.
+    // readParameters()/loadParameters() (setupTopology), so the saved parameters load from here.
     FileHandling::prmDb.configure(PARAMETER_FILE);
+
+    // Power data products: dpWriter writes into /lfs/dp and dpCat scans it, but neither creates
+    // it (without it every container fails to write and BUILD_CATALOG fails).
+    (void)Os::FileSystem::createDirectory(DataProductsConfig::Paths::dpDir);
+
+    // dpCat's base id (for its BUILD/START_XMIT opcodes) and the directory whose files
+    // dataProducer may delete once downlinked.
+    dataProducer.configure(DataProducts::dpCat.getIdBase(), DataProductsConfig::Paths::dpDir);
 
     // Use the UART selected as Zephyr's console for F Prime communications.
     comDriver.configure(DEVICE_DT_GET(DT_CHOSEN(zephyr_console)), 115200);
@@ -159,6 +174,11 @@ void setupTopology(const TopologyState& state) {
     configComponents(state);
     // Project-specific component configuration. Function provided above. May be inlined, if desired.
     configureTopology();
+    // Autocoded parameter file read: FileHandling's prmDb.readParamFile() (its readParameters
+    // phase). The v4.2.2 Ref template this file came from never calls it, so /lfs/PrmDb.dat was
+    // written by PRM_SAVE_FILE but never read back, and every boot came up on default values.
+    // Must follow configureTopology(), which points prmDb at /lfs/PrmDb.dat.
+    readParameters();
     // Autocoded parameter loading. Function provided by autocoder.
     loadParameters();
     // Autocoded task kick-off (active components). Function provided by autocoder.

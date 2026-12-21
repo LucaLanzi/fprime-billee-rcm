@@ -8,7 +8,7 @@ export PATH := $(PROJECT_ROOT)/fprime-venv/bin:$(PATH)
 
 .DEFAULT_GOAL := help
 
-.PHONY: help setup setup-python-dev setup-zephyr zephyr-setup setup-picotool setup-udev clean-zephyr build-rp2350 sequences gds cpfirm print-banner
+.PHONY: help setup setup-python-dev setup-zephyr zephyr-setup setup-picotool setup-udev clean-zephyr build-rp2350 sequences dp-csv gds cpfirm print-banner
 
 PICOTOOL_DIR := $(PROJECT_ROOT)/build-tools
 
@@ -123,6 +123,12 @@ sequences: ## Compile Sequences/*.seq against the built dictionary into build-ar
 		$(PROJECT_ROOT)/fprime-venv/bin/fprime-seqgen --dictionary "$(SEQ_DICTIONARY)" "$$seq" "$(SEQ_OUT_DIR)/$$name.bin" || exit 1; \
 		echo "[OK] $$name.seq -> build-artifacts/sequences/$$name.bin"; \
 	done
+
+DP_DIR ?= $(PROJECT_ROOT)/DataProducerHelper/downlink
+DP_OUT ?= $(PROJECT_ROOT)/DataProducerHelper/output
+
+dp-csv: ## Decode downlinked power data products (.fdp) into per-subsystem CSVs in DataProducerHelper/output
+	$(VENV_PYTHON) $(PROJECT_ROOT)/DataProducerHelper/dp_to_csv.py --dp-dir "$(DP_DIR)" --dictionary "$(SEQ_DICTIONARY)" --out "$(DP_OUT)"
 
 USBIPD_BUSID ?= 2-4
 MAC_UART_DEVICE ?= /dev/tty.usbmodem2101
