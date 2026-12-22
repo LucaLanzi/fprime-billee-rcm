@@ -97,8 +97,11 @@ done
 ```
 
 A healthy, running system keeps growing indefinitely (periodic telemetry
-never stops). A system that hit a fatal assert or a true hang plateaus at a
-fixed byte count and never grows again, no matter how long you wait.
+never stops). A true hang plateaus at a fixed byte count and never
+grows again, no matter how long you wait. A FATAL event, failed assert, CPU
+fault or stack overflow instead reboots the board: USB drops and re-enumerates.
+If that happens during boot it repeats, so a serial port that keeps
+disappearing means a crash loop, not a bad cable.
 
 ## Flashing (BOOTSEL) quirks
 

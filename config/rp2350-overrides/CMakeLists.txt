@@ -2,6 +2,7 @@ register_fprime_config(
     rp2350_project_config
     CONFIGURATION_OVERRIDES
         "${CMAKE_CURRENT_LIST_DIR}/CdhCoreConfig.fpp"
+        "${CMAKE_CURRENT_LIST_DIR}/CdhCoreFatalHandlerConfig.fpp"
         "${CMAKE_CURRENT_LIST_DIR}/ComCcsdsConfig.fpp"
         "${CMAKE_CURRENT_LIST_DIR}/DataProductsConfig.fpp"
         "${CMAKE_CURRENT_LIST_DIR}/FileHandlingConfig.fpp"
