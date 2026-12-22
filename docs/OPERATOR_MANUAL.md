@@ -90,6 +90,12 @@ firmware adds these rules:
 - While the E-STOP is engaged (or unreadable), every power-ON command is
   rejected.
 
+### After a firmware crash
+
+The board reboots itself. Every subsystem comes back OFF and has to be
+commanded ON again; saved parameters are kept. The GDS loses the USB port when
+this happens and may need restarting.
+
 ### Telemetry
 
 | Channel | Meaning |

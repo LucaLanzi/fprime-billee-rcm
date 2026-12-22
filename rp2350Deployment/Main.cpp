@@ -8,8 +8,10 @@
 #include <Os/Os.hpp>
 #include <zephyr/devicetree.h>
 #include <zephyr/drivers/gpio.h>
+#include <zephyr/fatal.h>
 #include <zephyr/init.h>
 #include <zephyr/kernel.h>
+#include <zephyr/sys/reboot.h>
 
 namespace {
 
@@ -44,6 +46,13 @@ int billeeSafeOutputsInit() {
 }  // namespace
 
 SYS_INIT(billeeSafeOutputsInit, POST_KERNEL, 0);
+
+// CPU faults, stack overflows and kernel panics. Zephyr's default spins forever with the power
+// enables still latched; reboot instead, which drives them LOW. F Prime FATALs go through
+// CdhCore.fatalHandler, which reboots too.
+extern "C" void k_sys_fatal_error_handler(unsigned int, const struct arch_esf*) {
+    sys_reboot(SYS_REBOOT_COLD);
+}
 
 int main() {
     // Backstop in case the SYS_INIT entry was ever dropped at link time.
